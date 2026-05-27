@@ -65,10 +65,11 @@ class Deck:
         return self.cards.pop() if self.cards else None
 
 class SolitaireGame:
-    def __init__(self):
+    def __init__(self, draw_count=1):
+        self.draw_count = draw_count
         self.deck = Deck()
         self.tableau: List[List[Card]] = [[] for _ in range(7)]
-        self.foundations: List[List[Card]] = [[] for _ in range(4)] 
+        self.foundations: List[List[Card]] = [[] for _ in range(4)]
         self.stock: List[Card] = []
         self.waste: List[Card] = []
         self.score = 0
@@ -139,12 +140,12 @@ class SolitaireGame:
             self.waste = []
             for card in self.stock:
                 card.hide()
-            self.score = max(0, self.score - 100)
         else:
-            # Draw one card
-            card = self.stock.pop()
-            card.show()
-            self.waste.append(card)
+            # Draw up to draw_count cards
+            for _ in range(min(self.draw_count, len(self.stock))):
+                card = self.stock.pop()
+                card.show()
+                self.waste.append(card)
             self.moves += 1
 
     def can_move_to_tableau(self, card: Card, col_idx: int) -> bool:

@@ -153,7 +153,7 @@ class Renderer:
         self.stdscr.refresh()
         self.stdscr.getch()
 
-    def draw_game(self, game: SolitaireGame, cursor_pos, selection):
+    def draw_game(self, game: SolitaireGame, cursor_pos, selection, draw_count=1):
         self._update_layout()
         self.stdscr.clear()
 
@@ -256,14 +256,16 @@ class Renderer:
 
         if selection:
             self._safe_addstr(info_y, mx, f"Selected: {selection}", curses.A_BOLD)
-        self._safe_addstr(info_y, mx + 20, f"Score: {game.score}", curses.A_BOLD)
-        self._safe_addstr(info_y, mx + 40, f"Moves: {game.moves}", curses.A_BOLD)
+        draw_label = f"Draw {draw_count}"
+        self._safe_addstr(info_y, mx + 15, draw_label, curses.A_BOLD)
+        self._safe_addstr(info_y, mx + 30, f"Score: {game.score}", curses.A_BOLD)
+        self._safe_addstr(info_y, mx + 50, f"Moves: {game.moves}", curses.A_BOLD)
 
         help_y = info_y + 2
         self._safe_addstr(help_y, mx, "Controls:", curses.A_BOLD | curses.A_UNDERLINE)
         self._safe_addstr(help_y + 1, mx + 1, "Arrows: Move Cursor  Space/Enter: Select/Move/Deal")
         self._safe_addstr(help_y + 2, mx + 1, "Double-Tap Space/Enter or Double-Click: Auto-Move Card")
-        self._safe_addstr(help_y + 3, mx + 1, "S: Auto-Stack  U: Undo  R: Re-deal  H: High Scores  Q: Quit")
+        self._safe_addstr(help_y + 3, mx + 1, "S: Auto-Stack  U: Undo  C: Draw Mode  R: Re-deal  H: Scores  Q: Quit")
 
         self.stdscr.refresh()
 

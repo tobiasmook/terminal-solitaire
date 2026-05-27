@@ -68,6 +68,7 @@ def run_game(stdscr):
     game = SolitaireGame()
     renderer = Renderer(stdscr)
     score_manager = ScoreManager()
+    draw_count = 1  # 1 = Draw 1, 3 = Draw 3 (Vegas)
     
     # Cursor position: (row, col)
     # Row 0: Top area (Stock=0, Waste=1, F1=3, F2=4, F3=5, F4=6)
@@ -79,7 +80,7 @@ def run_game(stdscr):
     last_action_time = 0
     
     while True:
-        renderer.draw_game(game, (cursor_row, cursor_col), selection)
+        renderer.draw_game(game, (cursor_row, cursor_col), selection, draw_count)
         
         key = stdscr.getch()
         
@@ -244,13 +245,21 @@ def run_game(stdscr):
             game.reset_game()
             selection = None
             last_action_time = 0
-            # Reset cursor to starting position (optional, but good for UX)
+            cursor_row = 1
+            cursor_col = 0
+
+        elif key == ord('c') or key == ord('C'): # Cycle draw mode
+            draw_count = 3 if draw_count == 1 else 1
+            game = SolitaireGame(draw_count=draw_count)
+            renderer = Renderer(stdscr)
+            selection = None
+            last_action_time = 0
             cursor_row = 1
             cursor_col = 0
 
         if game.check_win():
             # Draw one last time
-            renderer.draw_game(game, (cursor_row, cursor_col), selection)
+            renderer.draw_game(game, (cursor_row, cursor_col), selection, draw_count)
             
             # Save Score
             score_manager.save_score(game.score, game.moves)
